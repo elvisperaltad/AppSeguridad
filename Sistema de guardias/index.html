@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Patrulla · Sistema de guardias</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
+    background: #070B14;
+    color: #E5E9F2;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  a { color: inherit; text-decoration: none; }
+
+  .page {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 56px 32px 80px;
+  }
+
+  /* Header */
+  .header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 56px;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 14px;
+  }
+  .brand-mark {
+    width: 44px; height: 44px; border-radius: 12px;
+    background: linear-gradient(135deg, #0EA5E9, #0369A1);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 16px rgba(14,165,233,0.35);
+  }
+  .brand-name {
+    font-size: 18px; font-weight: 700; letter-spacing: 2.5px;
+    text-transform: uppercase; color: #fff;
+  }
+  .brand-sub {
+    font-size: 11px; color: #7C8AA3; letter-spacing: 0.6px;
+    text-transform: uppercase; margin-top: 2px;
+  }
+  .meta {
+    display: flex; gap: 8px; font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; color: #7C8AA3; letter-spacing: 0.4px;
+  }
+  .meta .dot { width: 6px; height: 6px; border-radius: 999px; background: #22C55E; align-self: center; margin-right: 6px; }
+
+  /* Hero */
+  .hero {
+    margin-bottom: 64px;
+  }
+  .kicker {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px; color: #0EA5E9; letter-spacing: 1.5px;
+    text-transform: uppercase; margin-bottom: 18px;
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 5px 10px; border-radius: 999px;
+    background: rgba(14,165,233,0.10);
+    border: 1px solid rgba(14,165,233,0.25);
+  }
+  h1 {
+    margin: 0; font-size: 64px; font-weight: 600;
+    letter-spacing: -1.8px; line-height: 1.05; color: #fff;
+    text-wrap: balance;
+  }
+  h1 em {
+    font-style: normal;
+    background: linear-gradient(90deg, #0EA5E9, #67E8F9);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .lede {
+    max-width: 620px; margin-top: 22px; font-size: 18px;
+    color: #B4BED2; line-height: 1.5; text-wrap: pretty;
+  }
+
+  /* Cards */
+  .cards {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 18px;
+    margin-bottom: 60px;
+  }
+  .card {
+    background: #0B111F; border: 1px solid #1F2A40;
+    border-radius: 18px; padding: 28px;
+    display: flex; flex-direction: column;
+    min-height: 380px;
+    position: relative; overflow: hidden;
+    transition: transform 0.18s ease, border-color 0.18s ease;
+  }
+  .card:hover {
+    transform: translateY(-2px);
+    border-color: #2A3550;
+  }
+  .card-num {
+    position: absolute; top: 24px; right: 24px;
+    font-family: 'IBM Plex Mono', monospace; font-size: 13px;
+    color: #4D5A75; letter-spacing: 0.5px;
+  }
+  .card-preview {
+    width: 100%; height: 200px; border-radius: 12px;
+    background: #070B14; border: 1px solid #1F2A40;
+    margin-bottom: 22px;
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+  }
+  .card-tag {
+    display: inline-flex; gap: 6px; align-items: center;
+    padding: 4px 9px; border-radius: 999px;
+    font-family: 'IBM Plex Mono', monospace; font-size: 10.5px;
+    background: rgba(14,165,233,0.12); color: #67E8F9;
+    letter-spacing: 0.4px; align-self: flex-start; margin-bottom: 12px;
+  }
+  .card h2 {
+    margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -0.4px;
+    color: #fff;
+  }
+  .card p {
+    margin: 8px 0 18px; color: #B4BED2; font-size: 14.5px; line-height: 1.5;
+  }
+  .card-foot {
+    margin-top: auto; display: flex; justify-content: space-between; align-items: center;
+  }
+  .chip-row {
+    display: flex; gap: 6px; flex-wrap: wrap;
+  }
+  .chip {
+    display: inline-flex; align-items: center;
+    padding: 3px 8px; border-radius: 6px;
+    background: #161E2E; border: 1px solid #1F2A40;
+    font-size: 11px; color: #B4BED2;
+    font-family: 'IBM Plex Mono', monospace; letter-spacing: 0.2px;
+  }
+  .go {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 9px 14px; border-radius: 9px;
+    background: #0EA5E9; color: #fff; font-weight: 600; font-size: 13px;
+    transition: background 0.15s;
+  }
+  .card:hover .go { background: #0284C7; }
+
+  /* preview content */
+  .pv-phone {
+    width: 110px; height: 175px; border-radius: 14px;
+    background: #111827; border: 4px solid #1F2A40;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+    overflow: hidden; position: relative;
+  }
+  .pv-phone-bar { height: 14px; background: #0B111F; display: flex; align-items: center; justify-content: center; }
+  .pv-phone-bar::before { content:''; width: 6px; height: 6px; border-radius: 999px; background: #2A3550; }
+  .pv-phone-body { padding: 8px; }
+  .pv-phone-card { background: #1A2235; border-radius: 6px; padding: 6px; margin-bottom: 4px; }
+  .pv-phone-card .label { font-size: 6.5px; color: #7C8AA3; text-transform: uppercase; letter-spacing: 0.3px; }
+  .pv-phone-card .value { font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #fff; margin-top: 2px; }
+  .pv-phone-btn { background: #0EA5E9; border-radius: 4px; padding: 4px; color: #fff; font-size: 7px; text-align: center; margin-top: 4px; font-weight: 600; }
+  .pv-phone-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; margin-top: 4px; }
+  .pv-phone-grid > div { background: #1A2235; border-radius: 4px; height: 22px; }
+
+  .pv-desk {
+    width: 280px; height: 175px; border-radius: 8px;
+    background: #070B14; border: 1px solid #1F2A40;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+    overflow: hidden; position: relative;
+  }
+  .pv-desk-top { height: 16px; background: #0B111F; border-bottom: 1px solid #1F2A40; display: flex; align-items: center; gap: 3px; padding: 0 6px; }
+  .pv-desk-top span { width: 4px; height: 4px; border-radius: 999px; background: #2A3550; }
+  .pv-desk-body { padding: 10px; display: flex; gap: 6px; height: calc(100% - 16px); }
+  .pv-desk-side { width: 50px; background: #0B111F; border-radius: 4px; padding: 4px; }
+  .pv-desk-side > div { height: 6px; background: #1A2235; border-radius: 2px; margin-bottom: 3px; }
+  .pv-desk-side > div:first-child { background: rgba(14,165,233,0.3); }
+  .pv-desk-main { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+  .pv-desk-kpis { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 3px; }
+  .pv-desk-kpis > div { background: #0B111F; height: 22px; border-radius: 3px; }
+  .pv-desk-map { flex: 1; background: linear-gradient(135deg, #0F1A30, #070C18); border-radius: 4px; position: relative; }
+  .pv-desk-map::after, .pv-desk-map::before {
+    content:''; position: absolute; width: 5px; height: 5px; border-radius: 999px;
+    background: #0EA5E9; box-shadow: 0 0 0 2px rgba(14,165,233,0.2);
+  }
+  .pv-desk-map::after { top: 30%; left: 30%; }
+  .pv-desk-map::before { top: 55%; left: 60%; background: #EF4444; box-shadow: 0 0 0 2px rgba(239,68,68,0.2); }
+
+  /* System grid */
+  .sys {
+    border-top: 1px solid #1F2A40; padding-top: 40px;
+    display: grid; grid-template-columns: 240px 1fr; gap: 60px;
+  }
+  .sys h3 {
+    margin: 0; font-size: 11px; font-weight: 700; letter-spacing: 1px;
+    text-transform: uppercase; color: #7C8AA3;
+  }
+  .sys-row {
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .sys-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+  }
+  .sys-item {
+    padding: 14px 16px; border: 1px solid #1F2A40; border-radius: 12px;
+    background: #0B111F;
+  }
+  .sys-item .lab { font-size: 10.5px; color: #7C8AA3; letter-spacing: 0.5px; text-transform: uppercase; font-weight: 600; }
+  .sys-item .val { font-family: 'IBM Plex Mono', monospace; font-size: 14px; color: #fff; margin-top: 6px; }
+  .swatch { width: 100%; height: 36px; border-radius: 8px; margin-bottom: 8px; }
+
+  /* Footer */
+  .footer {
+    margin-top: 64px; padding-top: 24px; border-top: 1px solid #1F2A40;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; color: #7C8AA3; font-family: 'IBM Plex Mono', monospace; letter-spacing: 0.3px;
+  }
+
+  @media (max-width: 880px) {
+    h1 { font-size: 44px; }
+    .cards { grid-template-columns: 1fr; }
+    .sys { grid-template-columns: 1fr; gap: 32px; }
+    .sys-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="header">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+          <path d="M16 3 5 6.5v8.7c0 6.2 4.6 11.5 11 13.3 6.4-1.8 11-7.1 11-13.3V6.5L16 3Z" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" />
+          <path d="M12 11h5.5a2.8 2.8 0 0 1 0 5.6H12V11Zm0 5.6v4.4" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="22.5" cy="9.5" r="2" fill="#A7E3FD" />
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">Patrulla</div>
+        <div class="brand-sub">Sistema de guardias</div>
+      </div>
+    </div>
+    <div class="meta">
+      <span class="dot"></span>
+      <span>v4.2.1 · ENTREGA 19/05/2026</span>
+    </div>
+  </header>
+
+  <section class="hero">
+    <span class="kicker">
+      <span style="width:6px;height:6px;border-radius:999px;background:#0EA5E9"></span>
+      Propuesta de diseño · 2 entregables
+    </span>
+    <h1>Operación de seguridad,<br/><em>de la caseta al centro de control</em>.</h1>
+    <p class="lede">App Android pensada para guardias con guantes y poca experiencia digital, y un dashboard web de comando para supervisores que necesitan ver todo en tiempo real, sin perder claridad.</p>
+  </section>
+
+  <div class="cards">
+    <a class="card" href="Patrulla Mobile.html">
+      <span class="card-num">01</span>
+      <div class="card-preview">
+        <div class="pv-phone">
+          <div class="pv-phone-bar"></div>
+          <div class="pv-phone-body">
+            <div class="pv-phone-card">
+              <div class="label">Turno activo</div>
+              <div class="value">04:12:33</div>
+            </div>
+            <div class="pv-phone-grid">
+              <div></div><div></div><div></div><div></div>
+            </div>
+            <div class="pv-phone-btn">S.O.S.</div>
+          </div>
+        </div>
+      </div>
+      <span class="card-tag">APP MÓVIL · ANDROID 412PX</span>
+      <h2>Patrulla Mobile</h2>
+      <p>Prototipo interactivo con 10 pantallas: splash, onboarding, login, dashboard, registro de visitantes, rondín en vivo, S.O.S. con confirmación, checklist de cambio de turno y notificaciones push.</p>
+      <div class="card-foot">
+        <div class="chip-row">
+          <span class="chip">10 pantallas</span>
+          <span class="chip">Botones 56px+</span>
+          <span class="chip">Modo emergencia</span>
+        </div>
+        <span class="go">
+          Abrir
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </span>
+      </div>
+    </a>
+
+    <a class="card" href="Patrulla Web.html">
+      <span class="card-num">02</span>
+      <div class="card-preview">
+        <div class="pv-desk">
+          <div class="pv-desk-top"><span></span><span></span><span></span></div>
+          <div class="pv-desk-body">
+            <div class="pv-desk-side">
+              <div></div><div></div><div></div><div></div><div></div>
+            </div>
+            <div class="pv-desk-main">
+              <div class="pv-desk-kpis"><div></div><div></div><div></div><div></div></div>
+              <div class="pv-desk-map"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <span class="card-tag">PLATAFORMA WEB · DESKTOP 1440PX</span>
+      <h2>Patrulla Web</h2>
+      <p>Centro de operaciones oscuro con 6 módulos: dashboard live con mapa, visitantes con exportación PDF/Excel, rondines con ruta real vs. esperada, formularios drag &amp; drop, alertas S.O.S. y gestión de personal.</p>
+      <div class="card-foot">
+        <div class="chip-row">
+          <span class="chip">6 módulos</span>
+          <span class="chip">Mapa en vivo</span>
+          <span class="chip">Tema · idioma</span>
+        </div>
+        <span class="go">
+          Abrir
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </span>
+      </div>
+    </a>
+  </div>
+
+  <section class="sys">
+    <div>
+      <h3>Sistema visual</h3>
+      <p style="font-size:13px;color:#B4BED2;line-height:1.5;margin:10px 0 0">Tokens compartidos entre móvil y web para mantener una sola identidad visual y técnica.</p>
+    </div>
+    <div class="sys-row">
+      <div class="sys-grid">
+        <div class="sys-item">
+          <div class="swatch" style="background:#0EA5E9"></div>
+          <div class="lab">Primario</div>
+          <div class="val">#0EA5E9</div>
+        </div>
+        <div class="sys-item">
+          <div class="swatch" style="background:#0F1B33"></div>
+          <div class="lab">Navy</div>
+          <div class="val">#0F1B33</div>
+        </div>
+        <div class="sys-item">
+          <div class="swatch" style="background:#DC2626"></div>
+          <div class="lab">Emergencia</div>
+          <div class="val">#DC2626</div>
+        </div>
+        <div class="sys-item">
+          <div class="swatch" style="background:#22C55E"></div>
+          <div class="lab">Operativo</div>
+          <div class="val">#22C55E</div>
+        </div>
+      </div>
+      <div class="sys-grid">
+        <div class="sys-item">
+          <div class="lab">Tipografía UI</div>
+          <div class="val" style="font-family:'IBM Plex Sans',sans-serif;font-weight:600">IBM Plex Sans</div>
+        </div>
+        <div class="sys-item">
+          <div class="lab">Tipografía datos</div>
+          <div class="val">IBM Plex Mono</div>
+        </div>
+        <div class="sys-item">
+          <div class="lab">Botón móvil mín.</div>
+          <div class="val">56 px</div>
+        </div>
+        <div class="sys-item">
+          <div class="lab">Tweaks web</div>
+          <div class="val">Tema · Idioma</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span>PATRULLA · DISEÑO · 2026</span>
+    <span>HECHO PARA SUPERVISORES Y GUARDIAS EN CAMPO</span>
+  </footer>
+</div>
+</body>
+</html>
